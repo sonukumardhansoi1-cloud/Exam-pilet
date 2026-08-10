@@ -1,0 +1,119 @@
+import React, { useState, useEffect } from 'react';
+import { Navbar } from './components/Navbar';
+import { Footer } from './components/Footer';
+import { Dashboard } from './components/Dashboard';
+import { AIMathSolver } from './components/AIMathSolver';
+import { AIDoubtChat } from './components/AIDoubtChat';
+import { CurrentAffairsView } from './components/CurrentAffairsView';
+import { MockTestEngine } from './components/MockTestEngine';
+import { NotesView } from './components/NotesView';
+import { LeaderboardView } from './components/LeaderboardView';
+import { PremiumView } from './components/PremiumView';
+import { AdminDashboard } from './components/AdminDashboard';
+import { UserProfile } from './types';
+import { defaultUser } from './data/mockData';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [user, setUser] = useState<UserProfile>(defaultUser);
+  const [darkMode, setDarkMode] = useState<boolean>(true);
+
+  // Sync dark mode class on <html> element
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [darkMode]);
+
+  // Fetch real profile from API
+  useEffect(() => {
+    fetch('/api/user/profile')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.name) setUser(data);
+      })
+      .catch((err) => console.warn('User profile fetch error, using default:', err));
+  }, []);
+
+  const handleSaveBookmark = async (questionId: string) => {
+    try {
+      const res = await fetch('/api/user/bookmark', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questionId })
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.savedQuestionIds) {
+        setUser((prev) => ({ ...prev, savedQuestionIds: data.savedQuestionIds }));
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleRefreshUser = () => {
+    fetch('/api/user/profile')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.name) setUser(data);
+      })
+      .catch(console.error);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors selection:bg-blue-500 selection:text-white relative overflow-x-hidden">
+      {/* Frosted Glass Ambient Lighting Orbs */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[45%] h-[45%] bg-blue-600/20 rounded-full blur-[130px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-purple-600/20 rounded-full blur-[150px]" />
+        <div className="absolute top-[25%] right-[10%] w-[35%] h-[35%] bg-emerald-500/10 rounded-full blur-[110px]" />
+      </div>
+
+      {/* Navigation Bar */}
+      <Navbar
+        user={user}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+      />
+
+      {/* Main View Router */}
+      <main className="flex-1 pb-12">
+        {activeTab === 'dashboard' && <Dashboard user={user} setUser={setUser} setActiveTab={setActiveTab} />}
+        {activeTab === 'math-solver' && (
+          <AIMathSolver onSaveBookmark={handleSaveBookmark} savedIds={user.savedQuestionIds} />
+        )}
+        {activeTab === 'ai-tutor' && <AIDoubtChat targetExam={user.targetExam} />}
+        {activeTab === 'mock-tests' && <MockTestEngine onAttemptComplete={handleRefreshUser} />}
+        {activeTab === 'current-affairs' && <CurrentAffairsView />}
+        {activeTab === 'notes' && <NotesView />}
+        {activeTab === 'leaderboard' && <LeaderboardView />}
+        {activeTab === 'premium' && <PremiumView />}
+        {activeTab === 'admin' && <AdminDashboard />}
+        {activeTab === 'privacy' && (
+          <div className="max-w-4xl mx-auto px-4 py-12 text-slate-700 dark:text-slate-300 space-y-4">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Privacy Policy</h1>
+            <p className="text-sm leading-relaxed">
+              ExamPilot respects student privacy. All question image uploads and solver data processed via Gemini AI are secured and sanitized. We do not store personal financial credentials.
+            </p>
+          </div>
+        )}
+        {activeTab === 'terms' && (
+          <div className="max-w-4xl mx-auto px-4 py-12 text-slate-700 dark:text-slate-300 space-y-4">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Terms of Service</h1>
+            <p className="text-sm leading-relaxed">
+              ExamPilot provides AI-powered study assistance for educational purposes. Solutions generated by AI models are intended for learning, verification, and practice.
+            </p>
+          </div>
+        )}
+      </main>
+
+      {/* Footer */}
+      <Footer setActiveTab={setActiveTab} />
+    </div>
+  );
+}

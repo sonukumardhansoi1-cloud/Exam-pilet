@@ -1,0 +1,6 @@
+{
+  "name": "ExamPilot",
+  "description": "AI-Powered Math Solver, GK/GS, Doubt Tutor & Competitive Exam Preparation Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
