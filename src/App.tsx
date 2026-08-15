@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { Dashboard } from './components/Dashboard';
@@ -114,6 +115,9 @@ export default function App() {
 
       {/* Footer */}
       <Footer setActiveTab={setActiveTab} />
+      
+      {/* Vercel Speed Insights */}
+      <SpeedInsights />
     </div>
   );
 }
